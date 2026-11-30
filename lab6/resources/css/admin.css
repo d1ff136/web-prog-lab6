@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@source "../views/admin";
+@source "../js/admin";
+
+.admin-shell {
+    --admin-bg: #f2efe7;
+    --admin-surface: #ffffff;
+    --admin-ink: #233039;
+    --admin-muted: #667780;
+    --admin-line: #d9d2c3;
+    --admin-accent: #a86037;
+    --admin-danger: #b3261e;
+}
+
+@theme inline {
+    --color-admin-bg: var(--admin-bg);
+    --color-admin-surface: var(--admin-surface);
+    --color-admin-ink: var(--admin-ink);
+    --color-admin-muted: var(--admin-muted);
+    --color-admin-line: var(--admin-line);
+    --color-admin-accent: var(--admin-accent);
+    --color-admin-danger: var(--admin-danger);
+}
