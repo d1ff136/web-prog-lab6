@@ -20,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        \Illuminate\Support\Facades\Gate::define('manage-catalog', fn (\App\Models\User $user) => $user->role === 'editor');
         // Відповіді, які Scramble не може вивести з коду (бізнес-правила й firstOrFail()).
         Scramble::afterOpenApiGenerated(function (OpenApi $openApi) {
             $extra = [

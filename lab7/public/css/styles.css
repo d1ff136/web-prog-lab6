@@ -2341,3 +2341,9 @@ a.pagination__item:hover {
 .pagination__item--gap {
   opacity: 0.45;
 }
+
+.pagination__list { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin: 2rem 0; padding: 0; list-style: none; }
+.pagination__link { display: inline-block; min-width: 2.5rem; padding: 0.5rem 0.75rem; border: 1px solid currentColor; border-radius: 0.5rem; text-align: center; text-decoration: none; color: inherit; }
+a.pagination__link:hover { opacity: 0.7; }
+.pagination__item--active .pagination__link { font-weight: 700; background: #26323c; color: #fff; border-color: #26323c; }
+.pagination__item--disabled .pagination__link, .pagination__item--gap .pagination__link { opacity: 0.4; border-style: dashed; }

@@ -9,7 +9,9 @@
         "php": "^8.3",
         "dedoc/scramble": "^0.13.34",
         "fakerphp/faker": "1.24",
+        "laravel/fortify": "^1.45",
         "laravel/framework": "^13.0",
+        "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0"
     },
     "require-dev": {

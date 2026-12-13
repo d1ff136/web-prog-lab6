@@ -10,6 +10,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title }} — Адмінка «Гардероб»</title>
     @viteReactRefresh
     @vite(['resources/css/admin.css', 'resources/js/admin.jsx'])
@@ -30,6 +31,10 @@
                     Публічний каталог ↗
                 </a>
             </nav>
+            <form method="POST" action="/logout" class="mt-4">
+                @csrf
+                <button type="submit" class="w-full rounded-lg bg-admin-surface px-3 py-2 text-left text-sm font-medium hover:bg-admin-line">Вийти</button>
+            </form>
         </aside>
 
         <main class="min-w-0 flex-1">

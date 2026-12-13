@@ -34,3 +34,39 @@
     docker compose stop      # дані MySQL зберігаються в томі lab6_mysql-data
 
 `docker compose down -v` видаляє том разом із даними.
+
+## Лабораторна робота 7. Аутентифікація та авторизація
+
+Вхід і вихід через Laravel Fortify, API-запити React авторизуються сесією через Sanctum, доступ до адмінки й адміністративного API обмежено правилом `manage-catalog` (роль `editor`).
+
+### Запуск
+
+1. Скопіювати `.env.example` в `.env` і задати `EDITOR_PASSWORD`, `VIEWER_PASSWORD` (паролі в репозиторій не потрапляють). `SANCTUM_STATEFUL_DOMAINS=localhost:8083`.
+2. Встановити залежності й зібрати фронтенд:
+   `composer install`, `npm install`, `npm run build`
+3. Запустити контейнери: `docker compose up -d --build`
+4. Згенерувати ключ і виконати міграції:
+   `docker compose exec app php artisan key:generate`
+   `docker compose exec app php artisan migrate`
+5. Створити тестові облікові записи (паролі беруться з `.env`):
+   `docker compose exec app php artisan db:seed --class=UserSeeder`
+6. Відкрити `http://localhost:8083` (усі перевірки виконуються на одному хості й порту).
+
+### Облікові записи
+
+| Роль | Email | Пароль |
+|---|---|---|
+| editor | editor@example.test | значення `EDITOR_PASSWORD` |
+| viewer | viewer@example.test | значення `VIEWER_PASSWORD` |
+
+### Очікувані статуси
+
+| Стан | Запит | Статус |
+|---|---|---|
+| Гість | GET /catalog | 200 |
+| Гість | GET /admin | 302 на /login |
+| Гість | GET /api/categories (Accept: application/json) | 401 |
+| Editor | PATCH /api/products/{id} (форма адмінки, X-CSRF-TOKEN) | 200 |
+| Viewer | GET /api/categories | 403 |
+| Viewer | GET /admin | 403 |
+| Після виходу | GET /api/categories | 401 |
