@@ -70,3 +70,43 @@
 | Viewer | GET /api/categories | 403 |
 | Viewer | GET /admin | 403 |
 | Після виходу | GET /api/categories | 401 |
+
+## Лабораторна робота 8. Фонові завдання та сповіщення про нові товари
+
+Після створення товару окремий Job надсилає лист через Mailpit (черга `mail`), а подія `ProductCreated` через Pusher Channels оновлює React-компонент у шапці публічних сторінок (черга `broadcasts`). Черга працює на драйвері `database`, кожну чергу обробляє свій worker.
+
+### Pusher
+
+- Застосунок Channels: **ВСТАВТЕ_НАЗВУ_ЗАСТОСУНКУ**, кластер **eu**.
+- `PUSHER_APP_ID`, `PUSHER_APP_KEY`, `PUSHER_APP_SECRET`, `PUSHER_APP_CLUSTER` задаються лише в `.env` (у `.env.example` вони порожні). Серверний secret не додається до змінних `VITE_` і до репозиторію.
+
+### Порядок запуску
+
+1. Скопіювати `.env.example` в `.env` і заповнити `PUSHER_*`, `EDITOR_PASSWORD`, `VIEWER_PASSWORD`. `QUEUE_CONNECTION=database`, `BROADCAST_CONNECTION=pusher`, `MAIL_HOST=mailpit`, `MAIL_PORT=1025`.
+2. Встановити залежності: `composer install`, `npm install`.
+3. Запустити веб-застосунок, базу й Mailpit: `docker compose up -d --build`.
+4. Згенерувати ключ і підготувати базу (у контейнері):
+   `docker compose exec app php artisan key:generate`
+   `docker compose exec app php artisan migrate`
+   `docker compose exec app php artisan db:seed`
+   `docker compose exec app php artisan db:seed --class=UserSeeder`
+5. Зібрати фронтенд (значення `VITE_*` вшиваються в збірку): `npm run build`.
+6. У двох окремих терміналах запустити worker:
+   `docker compose exec app php artisan queue:work --queue=mail --tries=3 --backoff=5 --timeout=60`
+   `docker compose exec app php artisan queue:work --queue=broadcasts --tries=3 --backoff=5 --timeout=60`
+7. Відкрити застосунок `http://localhost:8083` і Mailpit `http://127.0.0.1:8025`.
+8. Зупинка: `Ctrl+C` у терміналах worker, потім `docker compose stop`.
+
+Після зміни PHP-коду worker потрібно перезапустити.
+
+### Перевірка
+
+| Сценарій | Очікується |
+|---|---|
+| Створення товару в адмінці | лічильник у шапці `/catalog` без перезавантаження, лист у Mailpit |
+| Worker `mail` зупинено | товар зберігається (201), сповіщення є, у `jobs` рядок `mail`; лист надходить після запуску worker |
+| Помилка валідації (422) | товару, листа й сповіщення немає |
+| Редагування товару | ні листа, ні сповіщення |
+| Збій SMTP (`MAIL_PORT=9999`) | 3 спроби, потім `php artisan queue:failed`; після виправлення `php artisan queue:retry <id>` |
+
+Корисні команди: `docker compose exec mysql mysql -ucatalog -pcatalog_local web_catalog -e "SELECT id, queue, attempts FROM jobs;"`, `docker compose exec app php artisan queue:failed`.
